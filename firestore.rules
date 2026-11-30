@@ -1,0 +1,66 @@
+rules_version = '2';
+
+// Med-Care security rules.
+// Patients see only their own profile and appointments. Staff (role == 'staff',
+// set by hand in the console) see every booking. Slot documents carry no
+// personal data, so any signed-in user can see which times are taken.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && get(/databases/$(database)/documents/users/$(uid())).data.role == 'staff';
+    }
+    function ownsAppointment(id) {
+      return get(/databases/$(database)/documents/appointments/$(id)).data.patientUid == uid();
+    }
+    function ownsAppointmentAfter(id) {
+      return getAfter(/databases/$(database)/documents/appointments/$(id)).data.patientUid == uid();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (userId == uid() || isStaff());
+      // New accounts are always patients; nobody can promote themselves.
+      allow create: if signedIn() && userId == uid() && request.resource.data.role == 'patient';
+      allow update: if signedIn() && userId == uid()
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email;
+    }
+
+    match /doctors/{doctorId} {
+      allow read: if signedIn();
+      allow write: if isStaff();
+    }
+
+    match /slots/{slotId} {
+      allow read: if signedIn();
+      // Created in the same transaction as the appointment it belongs to.
+      allow create: if signedIn()
+        && (isStaff() || ownsAppointmentAfter(request.resource.data.appointmentId));
+      // No updates: a slot is either held or released.
+      allow delete: if signedIn() && (isStaff() || ownsAppointment(resource.data.appointmentId));
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if signedIn() && (resource.data.patientUid == uid() || isStaff());
+      allow create: if signedIn()
+        && request.resource.data.patientUid == uid()
+        && request.resource.data.status == 'booked'
+        && request.resource.data.start is timestamp
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 80;
+      // Patients may move, cancel or restore their own booking; staff may also check in.
+      allow update: if signedIn() && (
+        isStaff() || (
+          resource.data.patientUid == uid()
+          && request.resource.data.patientUid == resource.data.patientUid
+          && request.resource.data.doctorId == resource.data.doctorId
+          && request.resource.data.status in ['booked', 'cancelled']
+        )
+      );
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "med-care-asu-2611",
+          "appId": "1:382063479459:android:91ca59a7f10533c61ecd16",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "med-care-asu-2611",
+          "appId": "1:382063479459:ios:0b0657c6102f07441ecd16",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "med-care-asu-2611",
+          "configurations": {
+            "android": "1:382063479459:android:91ca59a7f10533c61ecd16",
+            "ios": "1:382063479459:ios:0b0657c6102f07441ecd16",
+            "web": "1:382063479459:web:e17eb0825607f09b1ecd16"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

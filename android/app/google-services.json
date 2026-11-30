@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "382063479459",
+    "project_id": "med-care-asu-2611",
+    "storage_bucket": "med-care-asu-2611.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:382063479459:android:91ca59a7f10533c61ecd16",
+        "android_client_info": {
+          "package_name": "jo.edu.asu.med_care"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0-KxrF64PrOiKN7Jq6AINV1PoEOViGbw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
